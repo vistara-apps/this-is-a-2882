@@ -1,168 +1,170 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Calendar, Clock, MapPin, CreditCard } from 'lucide-react'
+import { useBooking } from '../contexts/BookingContext'
+import { useAuth } from '../contexts/AuthContext'
+import { mockProfessionals } from '../data/mockData'
 
-export const BookingForm = ({ service, professional, onSubmit, variant = 'inline' }) => {
+const BookingForm = ({ service, variant = 'inline' }) => {
+  const { user } = useAuth()
+  const { createBooking } = useBooking()
   const [selectedDate, setSelectedDate] = useState('')
   const [selectedTime, setSelectedTime] = useState('')
-  const [location, setLocation] = useState('at-home')
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [location, setLocation] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [success, setSuccess] = useState(false)
+
+  const professional = mockProfessionals.find(p => p.professionalId === service.professionalId)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setIsSubmitting(true)
-    
-    const bookingData = {
-      serviceId: service.serviceId,
-      professionalId: professional.professionalId,
-      dateTime: `${selectedDate}T${selectedTime}:00Z`,
-      location,
-      pricePaid: service.price
+    setLoading(true)
+
+    try {
+      const bookingData = {
+        userId: user.userId,
+        professionalId: service.professionalId,
+        serviceId: service.serviceId,
+        dateTime: `${selectedDate} ${selectedTime}`,
+        location: service.isAtHome ? location : professional?.salonName,
+        pricePaid: service.price
+      }
+
+      await createBooking(bookingData)
+      setSuccess(true)
+    } catch (error) {
+      console.error('Booking failed:', error)
+    } finally {
+      setLoading(false)
     }
-    
-    await new Promise(resolve => setTimeout(resolve, 1000)) // Simulate API call
-    onSubmit(bookingData)
-    setIsSubmitting(false)
   }
 
-  const availableDates = [
-    '2024-01-15',
-    '2024-01-16',
-    '2024-01-17',
-    '2024-01-18',
-    '2024-01-19'
-  ]
-
-  const availableTimes = [
-    '09:00', '10:00', '11:00', '13:00', '14:00', '15:00', '16:00'
-  ]
-
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      {/* Service Summary */}
-      <div className="card">
-        <h3 className="font-semibold text-gray-900 mb-2">Booking Summary</h3>
-        <div className="space-y-2 text-sm">
-          <p><span className="text-gray-600">Service:</span> {service.name}</p>
-          <p><span className="text-gray-600">Professional:</span> {professional.name}</p>
-          <p><span className="text-gray-600">Duration:</span> {service.duration} minutes</p>
-          <p><span className="text-gray-600">Price:</span> ${service.price}</p>
+  if (success) {
+    return (
+      <div className="card text-center animate-fade-in">
+        <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 className="text-xl font-semibold text-gray-900 mb-2">Booking Confirmed!</h3>
+        <p className="text-gray-600 mb-4">
+          Your appointment with {professional?.name} has been confirmed for {selectedDate} at {selectedTime}.
+        </p>
+        <div className="space-y-2 text-sm text-gray-600">
+          <div className="flex items-center justify-center space-x-2">
+            <Calendar className="h-4 w-4" />
+            <span>{selectedDate} at {selectedTime}</span>
+          </div>
+          <div className="flex items-center justify-center space-x-2">
+            <MapPin className="h-4 w-4" />
+            <span>{service.isAtHome ? location : professional?.salonName}</span>
+          </div>
         </div>
       </div>
+    )
+  }
 
-      {/* Date Selection */}
-      <div className="space-y-3">
-        <label className="flex items-center space-x-2 text-sm font-medium text-gray-700">
-          <Calendar size={16} />
-          <span>Select Date</span>
+  const formContent = (
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Select Date
         </label>
-        <div className="grid grid-cols-3 gap-2">
-          {availableDates.map(date => (
-            <button
-              key={date}
-              type="button"
-              onClick={() => setSelectedDate(date)}
-              className={`p-3 text-sm rounded-lg border transition-colors ${
-                selectedDate === date
-                  ? 'border-primary bg-primary text-white'
-                  : 'border-gray-200 hover:border-gray-300'
-              }`}
-            >
-              {new Date(date).toLocaleDateString('en-US', { 
-                month: 'short', 
+        <select
+          value={selectedDate}
+          onChange={(e) => setSelectedDate(e.target.value)}
+          className="input-field"
+          required
+        >
+          <option value="">Choose a date</option>
+          {professional?.availability.map((day) => (
+            <option key={day.date} value={day.date}>
+              {new Date(day.date).toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
                 day: 'numeric' 
               })}
-            </button>
+            </option>
           ))}
-        </div>
+        </select>
       </div>
 
-      {/* Time Selection */}
-      <div className="space-y-3">
-        <label className="flex items-center space-x-2 text-sm font-medium text-gray-700">
-          <Clock size={16} />
-          <span>Select Time</span>
-        </label>
-        <div className="grid grid-cols-4 gap-2">
-          {availableTimes.map(time => (
-            <button
-              key={time}
-              type="button"
-              onClick={() => setSelectedTime(time)}
-              className={`p-2 text-sm rounded-lg border transition-colors ${
-                selectedTime === time
-                  ? 'border-primary bg-primary text-white'
-                  : 'border-gray-200 hover:border-gray-300'
-              }`}
-            >
-              {time}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Location Selection */}
-      <div className="space-y-3">
-        <label className="flex items-center space-x-2 text-sm font-medium text-gray-700">
-          <MapPin size={16} />
-          <span>Location</span>
-        </label>
-        <div className="space-y-2">
-          <label className="flex items-center space-x-3">
-            <input
-              type="radio"
-              name="location"
-              value="at-home"
-              checked={location === 'at-home'}
-              onChange={(e) => setLocation(e.target.value)}
-              className="text-primary"
-            />
-            <span className="text-sm">At-home service (+$20 travel fee)</span>
+      {selectedDate && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Select Time
           </label>
-          <label className="flex items-center space-x-3">
-            <input
-              type="radio"
-              name="location"
-              value="salon"
-              checked={location === 'salon'}
-              onChange={(e) => setLocation(e.target.value)}
-              className="text-primary"
-            />
-            <span className="text-sm">At salon ({professional.salonName})</span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            {professional?.availability
+              .find(day => day.date === selectedDate)?.times
+              .map((time) => (
+                <button
+                  key={time}
+                  type="button"
+                  onClick={() => setSelectedTime(time)}
+                  className={`p-2 text-sm border rounded-md transition-colors ${
+                    selectedTime === time
+                      ? 'border-primary bg-primary text-white'
+                      : 'border-gray-200 hover:border-primary'
+                  }`}
+                >
+                  {time}
+                </button>
+              ))}
+          </div>
+        </div>
+      )}
+
+      {service.isAtHome && (
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Your Address
           </label>
+          <textarea
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            placeholder="Enter your full address for the at-home service"
+            className="input-field"
+            rows={3}
+            required
+          />
         </div>
-      </div>
+      )}
 
-      {/* Payment Method */}
-      <div className="card">
-        <div className="flex items-center space-x-2 mb-3">
-          <CreditCard size={16} className="text-gray-600" />
-          <span className="text-sm font-medium text-gray-700">Payment Method</span>
+      <div className="border-t pt-6">
+        <div className="flex justify-between items-center mb-4">
+          <span className="text-lg font-semibold">Total:</span>
+          <span className="text-2xl font-bold text-primary">${service.price}</span>
         </div>
-        <div className="flex items-center space-x-3 p-3 border border-gray-200 rounded-lg">
-          <div className="w-8 h-5 bg-gradient-to-r from-blue-600 to-blue-400 rounded"></div>
-          <span className="text-sm">•••• 4242</span>
-          <span className="text-xs text-gray-500 ml-auto">Visa</span>
-        </div>
+        
+        <button
+          type="submit"
+          disabled={loading || !selectedDate || !selectedTime || (service.isAtHome && !location)}
+          className="btn-primary w-full flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <CreditCard className="h-5 w-5" />
+          <span>{loading ? 'Processing...' : 'Confirm & Pay'}</span>
+        </button>
       </div>
-
-      {/* Total */}
-      <div className="card bg-gray-50">
-        <div className="flex justify-between items-center">
-          <span className="font-medium text-gray-900">Total</span>
-          <span className="text-lg font-semibold text-gray-900">
-            ${service.price + (location === 'at-home' ? 20 : 0)}
-          </span>
-        </div>
-      </div>
-
-      {/* Submit Button */}
-      <button
-        type="submit"
-        disabled={!selectedDate || !selectedTime || isSubmitting}
-        className="w-full btn-primary py-4 disabled:opacity-50 disabled:cursor-not-allowed"
-      >
-        {isSubmitting ? 'Booking...' : 'Confirm Booking'}
-      </button>
     </form>
   )
+
+  if (variant === 'modal') {
+    return (
+      <div className="bg-surface rounded-lg p-6 max-w-md w-full">
+        <h3 className="text-xl font-semibold mb-4">Book {service.name}</h3>
+        {formContent}
+      </div>
+    )
+  }
+
+  return (
+    <div className="card">
+      <h3 className="text-xl font-semibold mb-6">Book Your Appointment</h3>
+      {formContent}
+    </div>
+  )
 }
+
+export default BookingForm

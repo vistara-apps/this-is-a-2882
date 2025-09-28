@@ -1,62 +1,32 @@
-import React, { useState } from 'react'
-import { AppShell } from './components/AppShell'
-import { HomePage } from './pages/HomePage'
-import { ServicesPage } from './pages/ServicesPage'
-import { AIRecommendationsPage } from './pages/AIRecommendationsPage'
-import { ProfilePage } from './pages/ProfilePage'
-import { BookingPage } from './pages/BookingPage'
-import { AuthPage } from './pages/AuthPage'
-import { AppProvider } from './context/AppContext'
+import { Routes, Route } from 'react-router-dom'
+import { useAuth } from './contexts/AuthContext'
+import AppShell from './components/AppShell'
+import HomePage from './pages/HomePage'
+import ServicesPage from './pages/ServicesPage'
+import BookingPage from './pages/BookingPage'
+import AIRecommendationsPage from './pages/AIRecommendationsPage'
+import ProfilePage from './pages/ProfilePage'
+import LoginPage from './pages/LoginPage'
+import ProfessionalDashboard from './pages/ProfessionalDashboard'
 
 function App() {
-  const [currentPage, setCurrentPage] = useState('home')
-  const [selectedService, setSelectedService] = useState(null)
-  const [selectedProfessional, setSelectedProfessional] = useState(null)
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const { user } = useAuth()
 
-  const handleBookService = (service, professional) => {
-    setSelectedService(service)
-    setSelectedProfessional(professional)
-    setCurrentPage('booking')
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <AppProvider>
-        <AuthPage onLogin={() => setIsAuthenticated(true)} />
-      </AppProvider>
-    )
-  }
-
-  const renderCurrentPage = () => {
-    switch (currentPage) {
-      case 'home':
-        return <HomePage onNavigate={setCurrentPage} onBookService={handleBookService} />
-      case 'services':
-        return <ServicesPage onNavigate={setCurrentPage} onBookService={handleBookService} />
-      case 'ai-recommendations':
-        return <AIRecommendationsPage onNavigate={setCurrentPage} />
-      case 'profile':
-        return <ProfilePage onNavigate={setCurrentPage} />
-      case 'booking':
-        return (
-          <BookingPage 
-            service={selectedService}
-            professional={selectedProfessional}
-            onNavigate={setCurrentPage}
-          />
-        )
-      default:
-        return <HomePage onNavigate={setCurrentPage} onBookService={handleBookService} />
-    }
+  if (!user) {
+    return <LoginPage />
   }
 
   return (
-    <AppProvider>
-      <AppShell currentPage={currentPage} onNavigate={setCurrentPage}>
-        {renderCurrentPage()}
-      </AppShell>
-    </AppProvider>
+    <AppShell>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/services" element={<ServicesPage />} />
+        <Route path="/booking/:serviceId" element={<BookingPage />} />
+        <Route path="/recommendations" element={<AIRecommendationsPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/professional" element={<ProfessionalDashboard />} />
+      </Routes>
+    </AppShell>
   )
 }
 

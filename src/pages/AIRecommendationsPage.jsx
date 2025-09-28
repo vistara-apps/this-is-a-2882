@@ -1,197 +1,243 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Camera, Upload, Sparkles, RefreshCw } from 'lucide-react'
-import { AIRecommendationCard } from '../components/AIRecommendationCard'
-import { useApp } from '../context/AppContext'
+import AIRecommendationCard from '../components/AIRecommendationCard'
+import { mockProducts } from '../data/mockData'
 
-export const AIRecommendationsPage = ({ onNavigate }) => {
-  const { recommendations, addRecommendation } = useApp()
-  const [isGenerating, setIsGenerating] = useState(false)
-  const [selectedPreferences, setSelectedPreferences] = useState({
-    occasion: '',
-    style: '',
-    maintenance: ''
-  })
+const AIRecommendationsPage = () => {
+  const [uploadedImage, setUploadedImage] = useState(null)
+  const [analysisComplete, setAnalysisComplete] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [recommendations, setRecommendations] = useState([])
+  const [productRecommendations, setProductRecommendations] = useState([])
 
-  const generateRecommendation = async () => {
-    setIsGenerating(true)
-    
-    // Simulate AI generation
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    const newRecommendation = {
-      type: 'style',
-      data: {
-        title: 'Textured Lob with Balayage',
-        description: 'A modern long bob with face-framing highlights that complements your features perfectly',
-        confidence: 0.89,
-        imageUrl: '/api/placeholder/300/400'
+  const handleImageUpload = (event) => {
+    const file = event.target.files[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onload = (e) => {
+        setUploadedImage(e.target.result)
+        analyzeImage()
       }
+      reader.readAsDataURL(file)
     }
-    
-    addRecommendation(newRecommendation)
-    setIsGenerating(false)
   }
 
-  const occasions = [
-    { key: 'everyday', label: 'Everyday' },
-    { key: 'special', label: 'Special Event' },
-    { key: 'professional', label: 'Professional' },
-    { key: 'casual', label: 'Casual' }
-  ]
+  const analyzeImage = async () => {
+    setLoading(true)
+    
+    // Simulate AI analysis
+    setTimeout(() => {
+      setRecommendations([
+        {
+          id: '1',
+          title: 'Soft Layered Bob',
+          description: 'Based on your face shape and hair texture, a soft layered bob would frame your features beautifully while being easy to maintain.',
+          image: 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?w=400&h=300&fit=crop',
+          matchPercentage: 94,
+          tags: ['Face Shape Match', 'Low Maintenance', 'Trendy']
+        },
+        {
+          id: '2',
+          title: 'Honey Balayage',
+          description: 'Your skin tone would be perfectly complemented by warm honey tones. This balayage technique adds dimension without harsh lines.',
+          image: 'https://images.unsplash.com/photo-1562322140-8baeececf3df?w=400&h=300&fit=crop',
+          matchPercentage: 89,
+          tags: ['Skin Tone Match', 'Natural Look', 'Balayage']
+        },
+        {
+          id: '3',
+          title: 'Natural Makeup Look',
+          description: 'A fresh, natural makeup approach would enhance your features without overpowering your natural beauty.',
+          image: 'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=400&h=300&fit=crop',
+          matchPercentage: 92,
+          tags: ['Natural Look', 'Everyday Wear', 'Fresh']
+        }
+      ])
+      
+      setProductRecommendations(mockProducts.map(product => ({
+        ...product,
+        matchReason: `Perfect for your skin tone and style preferences`
+      })))
+      
+      setAnalysisComplete(true)
+      setLoading(false)
+    }, 2000)
+  }
 
-  const styles = [
-    { key: 'classic', label: 'Classic' },
-    { key: 'trendy', label: 'Trendy' },
-    { key: 'edgy', label: 'Edgy' },
-    { key: 'romantic', label: 'Romantic' }
-  ]
-
-  const maintenance = [
-    { key: 'low', label: 'Low Maintenance' },
-    { key: 'medium', label: 'Medium' },
-    { key: 'high', label: 'High Maintenance' }
-  ]
+  const generateNewRecommendations = () => {
+    setLoading(true)
+    // Simulate generating new recommendations
+    setTimeout(() => {
+      setRecommendations(prev => prev.map(rec => ({
+        ...rec,
+        matchPercentage: Math.floor(Math.random() * 20) + 80,
+        title: rec.title + ' (Updated)'
+      })))
+      setLoading(false)
+    }, 1500)
+  }
 
   return (
-    <div className="space-y-6 p-4">
-      {/* Header */}
-      <div className="text-center">
-        <div className="w-16 h-16 bg-gradient-to-br from-accent to-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-          <Sparkles size={32} className="text-white" />
-        </div>
-        <h1 className="text-2xl font-bold text-gray-900">AI Style Recommendations</h1>
-        <p className="text-gray-600 mt-1">Get personalized beauty recommendations powered by AI</p>
+    <div className="max-w-6xl mx-auto p-4 lg:p-6">
+      <div className="mb-8">
+        <h1 className="text-2xl lg:text-3xl font-bold text-gray-900 mb-2">
+          AI Style Recommendations
+        </h1>
+        <p className="text-gray-600">
+          Upload your photo for personalized beauty recommendations powered by AI
+        </p>
       </div>
 
-      {/* Photo Upload */}
-      <div className="card">
-        <h3 className="font-semibold text-gray-900 mb-3">Upload Your Photo</h3>
-        <div className="border-2 border-dashed border-gray-200 rounded-lg p-8 text-center hover:border-primary transition-colors">
-          <div className="space-y-3">
-            <div className="flex justify-center space-x-4">
-              <button className="flex items-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg hover:opacity-90 transition-opacity">
-                <Camera size={16} />
-                <span className="text-sm">Take Photo</span>
-              </button>
-              <button className="flex items-center space-x-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">
-                <Upload size={16} />
-                <span className="text-sm">Upload</span>
-              </button>
-            </div>
-            <p className="text-xs text-gray-500">
-              Upload a clear photo of yourself for the most accurate recommendations
-            </p>
+      {/* Upload Section */}
+      {!uploadedImage && (
+        <div className="card text-center py-12 mb-8">
+          <div className="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Camera className="h-10 w-10 text-accent" />
           </div>
-        </div>
-      </div>
-
-      {/* Preferences */}
-      <div className="card">
-        <h3 className="font-semibold text-gray-900 mb-4">Style Preferences</h3>
-        
-        {/* Occasion */}
-        <div className="space-y-3 mb-6">
-          <label className="text-sm font-medium text-gray-700">Occasion</label>
-          <div className="grid grid-cols-2 gap-2">
-            {occasions.map(({ key, label }) => (
-              <button
-                key={key}
-                onClick={() => setSelectedPreferences(prev => ({ ...prev, occasion: key }))}
-                className={`p-3 text-sm rounded-lg border transition-colors ${
-                  selectedPreferences.occasion === key
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-gray-200 hover:border-gray-300'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Style */}
-        <div className="space-y-3 mb-6">
-          <label className="text-sm font-medium text-gray-700">Style Preference</label>
-          <div className="grid grid-cols-2 gap-2">
-            {styles.map(({ key, label }) => (
-              <button
-                key={key}
-                onClick={() => setSelectedPreferences(prev => ({ ...prev, style: key }))}
-                className={`p-3 text-sm rounded-lg border transition-colors ${
-                  selectedPreferences.style === key
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-gray-200 hover:border-gray-300'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Maintenance */}
-        <div className="space-y-3">
-          <label className="text-sm font-medium text-gray-700">Maintenance Level</label>
-          <div className="grid grid-cols-3 gap-2">
-            {maintenance.map(({ key, label }) => (
-              <button
-                key={key}
-                onClick={() => setSelectedPreferences(prev => ({ ...prev, maintenance: key }))}
-                className={`p-3 text-sm rounded-lg border transition-colors ${
-                  selectedPreferences.maintenance === key
-                    ? 'border-primary bg-primary text-white'
-                    : 'border-gray-200 hover:border-gray-300'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Generate Button */}
-      <button
-        onClick={generateRecommendation}
-        disabled={isGenerating}
-        className="w-full btn-primary py-4 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2"
-      >
-        {isGenerating ? (
-          <>
-            <RefreshCw size={20} className="animate-spin" />
-            <span>Generating Recommendations...</span>
-          </>
-        ) : (
-          <>
-            <Sparkles size={20} />
-            <span>Get AI Recommendations</span>
-          </>
-        )}
-      </button>
-
-      {/* Recommendations */}
-      {recommendations.length > 0 && (
-        <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-gray-900">Your Recommendations</h2>
-          <div className="grid gap-4">
-            {recommendations.map(recommendation => (
-              <AIRecommendationCard
-                key={recommendation.recommendationId}
-                recommendation={recommendation}
-                onSave={() => {}}
-              />
-            ))}
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">
+            Get Your Personalized Style Analysis
+          </h2>
+          <p className="text-gray-600 mb-6 max-w-md mx-auto">
+            Upload a clear photo of yourself and let our AI analyze your features to recommend the perfect styles and products for you.
+          </p>
+          
+          <label className="btn-primary inline-flex items-center cursor-pointer">
+            <Upload className="h-5 w-5 mr-2" />
+            Upload Photo
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              className="hidden"
+            />
+          </label>
+          
+          <div className="mt-6 text-xs text-gray-500">
+            Your photo is processed securely and never stored permanently
           </div>
         </div>
       )}
 
-      {recommendations.length === 0 && (
-        <div className="text-center py-12">
-          <Sparkles size={48} className="text-gray-300 mx-auto mb-4" />
-          <h3 className="text-lg font-medium text-gray-900 mb-2">No recommendations yet</h3>
-          <p className="text-gray-600">Upload a photo and set your preferences to get started</p>
+      {/* Analysis in Progress */}
+      {uploadedImage && loading && !analysisComplete && (
+        <div className="card text-center py-12 mb-8">
+          <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-6 animate-spin">
+            <Sparkles className="h-10 w-10 text-primary" />
+          </div>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">
+            Analyzing Your Photo...
+          </h2>
+          <p className="text-gray-600">
+            Our AI is studying your features to create personalized recommendations
+          </p>
         </div>
+      )}
+
+      {/* Uploaded Image Preview */}
+      {uploadedImage && (
+        <div className="card mb-8">
+          <div className="flex flex-col md:flex-row items-start space-y-4 md:space-y-0 md:space-x-6">
+            <div className="w-full md:w-48 h-48 rounded-lg overflow-hidden bg-gray-100">
+              <img
+                src={uploadedImage}
+                alt="Uploaded"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="flex-1">
+              <h3 className="font-semibold text-gray-900 mb-2">Your Photo</h3>
+              <p className="text-gray-600 mb-4">
+                {analysisComplete 
+                  ? "Analysis complete! Here are your personalized recommendations:" 
+                  : "Photo uploaded successfully. Analysis in progress..."
+                }
+              </p>
+              {analysisComplete && (
+                <button
+                  onClick={generateNewRecommendations}
+                  disabled={loading}
+                  className="btn-accent flex items-center space-x-2 disabled:opacity-50"
+                >
+                  <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                  <span>Generate New Ideas</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Style Recommendations */}
+      {analysisComplete && recommendations.length > 0 && (
+        <section className="mb-12">
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">Style Recommendations</h2>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {recommendations.map((recommendation) => (
+              <AIRecommendationCard
+                key={recommendation.id}
+                recommendation={recommendation}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Product Recommendations */}
+      {analysisComplete && productRecommendations.length > 0 && (
+        <section className="mb-12">
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">Recommended Products</h2>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {productRecommendations.map((product) => (
+              <AIRecommendationCard
+                key={product.productId}
+                recommendation={product}
+                variant="product"
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* General Recommendations (no photo needed) */}
+      {!uploadedImage && (
+        <section>
+          <h2 className="text-xl font-semibold text-gray-900 mb-6">Trending Styles</h2>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <AIRecommendationCard
+              recommendation={{
+                id: 'trend-1',
+                title: 'Curtain Bangs Revival',
+                description: 'The 70s-inspired curtain bangs are making a major comeback. Perfect for adding face-framing softness.',
+                image: 'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=400&h=300&fit=crop',
+                matchPercentage: 85,
+                tags: ['Trending', 'Face Framing', 'Versatile']
+              }}
+            />
+            <AIRecommendationCard
+              recommendation={{
+                id: 'trend-2',
+                title: 'Glass Skin Trend',
+                description: 'Achieve that coveted glass skin look with the right skincare routine and dewy makeup techniques.',
+                image: 'https://images.unsplash.com/photo-1487412947147-5cebf100ffc2?w=400&h=300&fit=crop',
+                matchPercentage: 90,
+                tags: ['Skincare', 'Dewy Look', 'Korean Beauty']
+              }}
+            />
+            <AIRecommendationCard
+              recommendation={{
+                id: 'trend-3',
+                title: 'Lived-In Color',
+                description: 'Low-maintenance hair color that grows out beautifully. Perfect for busy lifestyles.',
+                image: 'https://images.unsplash.com/photo-1562322140-8baeececf3df?w=400&h=300&fit=crop',
+                matchPercentage: 88,
+                tags: ['Low Maintenance', 'Natural', 'Effortless']
+              }}
+            />
+          </div>
+        </section>
       )}
     </div>
   )
 }
+
+export default AIRecommendationsPage

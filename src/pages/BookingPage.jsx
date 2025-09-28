@@ -1,84 +1,109 @@
-import React, { useState } from 'react'
-import { ArrowLeft, CheckCircle } from 'lucide-react'
-import { BookingForm } from '../components/BookingForm'
-import { useApp } from '../context/AppContext'
+import { useParams, Navigate } from 'react-router-dom'
+import { Star, MapPin, Clock } from 'lucide-react'
+import BookingForm from '../components/BookingForm'
+import { mockServices, mockProfessionals } from '../data/mockData'
 
-export const BookingPage = ({ service, professional, onNavigate }) => {
-  const { addBooking } = useApp()
-  const [isBooked, setIsBooked] = useState(false)
-  const [bookingDetails, setBookingDetails] = useState(null)
+const BookingPage = () => {
+  const { serviceId } = useParams()
+  const service = mockServices.find(s => s.serviceId === serviceId)
+  const professional = service ? mockProfessionals.find(p => p.professionalId === service.professionalId) : null
 
-  const handleBookingSubmit = (bookingData) => {
-    addBooking(bookingData)
-    setBookingDetails(bookingData)
-    setIsBooked(true)
-  }
-
-  if (isBooked) {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="text-center space-y-6 max-w-sm">
-          <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto">
-            <CheckCircle size={40} className="text-green-600" />
-          </div>
-          
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 mb-2">Booking Confirmed!</h1>
-            <p className="text-gray-600">
-              Your appointment has been successfully booked.
-            </p>
-          </div>
-
-          <div className="card text-left">
-            <h3 className="font-semibold text-gray-900 mb-3">Booking Details</h3>
-            <div className="space-y-2 text-sm">
-              <p><span className="text-gray-600">Service:</span> {service.name}</p>
-              <p><span className="text-gray-600">Professional:</span> {professional.name}</p>
-              <p><span className="text-gray-600">Date & Time:</span> {new Date(bookingDetails.dateTime).toLocaleString()}</p>
-              <p><span className="text-gray-600">Total:</span> ${bookingDetails.pricePaid}</p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <button 
-              onClick={() => onNavigate('profile')}
-              className="w-full btn-primary"
-            >
-              View in Profile
-            </button>
-            <button 
-              onClick={() => onNavigate('home')}
-              className="w-full btn-secondary"
-            >
-              Back to Home
-            </button>
-          </div>
-        </div>
-      </div>
-    )
+  if (!service || !professional) {
+    return <Navigate to="/services" replace />
   }
 
   return (
-    <div className="min-h-screen bg-bg">
-      {/* Header */}
-      <div className="bg-surface shadow-sm px-4 py-3 flex items-center space-x-3 sticky top-0 z-10">
-        <button 
-          onClick={() => onNavigate('services')}
-          className="p-2 rounded-full hover:bg-gray-100 transition-colors"
-        >
-          <ArrowLeft size={20} className="text-gray-600" />
-        </button>
-        <h1 className="text-lg font-semibold text-gray-900">Book Appointment</h1>
-      </div>
+    <div className="max-w-4xl mx-auto p-4 lg:p-6">
+      <div className="grid lg:grid-cols-2 gap-8">
+        {/* Service Details */}
+        <div className="space-y-6">
+          <div className="card">
+            <div className="flex items-start space-x-4 mb-6">
+              <img
+                src={professional.profileImage}
+                alt={professional.name}
+                className="w-16 h-16 rounded-full object-cover"
+              />
+              <div className="flex-1">
+                <h1 className="text-2xl font-bold text-gray-900 mb-2">{service.name}</h1>
+                <p className="text-accent font-medium mb-1">{professional.name}</p>
+                <div className="flex items-center space-x-1">
+                  <Star className="h-4 w-4 text-yellow-400 fill-current" />
+                  <span className="text-sm text-gray-600">{professional.rating} rating</span>
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-2xl font-bold text-primary">${service.price}</div>
+                <div className="text-sm text-gray-500">{service.duration} minutes</div>
+              </div>
+            </div>
 
-      {/* Content */}
-      <div className="p-4">
-        <BookingForm
-          service={service}
-          professional={professional}
-          onSubmit={handleBookingSubmit}
-        />
+            <div className="space-y-4">
+              <div>
+                <h3 className="font-medium text-gray-900 mb-2">Service Description</h3>
+                <p className="text-gray-700">{service.description}</p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="flex items-center space-x-2 text-gray-600">
+                  <Clock className="h-4 w-4" />
+                  <span>{service.duration} minutes</span>
+                </div>
+                <div className="flex items-center space-x-2 text-gray-600">
+                  <MapPin className="h-4 w-4" />
+                  <span>{service.isAtHome ? 'At-home service' : professional.location}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Professional Details */}
+          <div className="card">
+            <h3 className="font-semibold text-gray-900 mb-4">About {professional.name}</h3>
+            <p className="text-gray-700 mb-4">{professional.bio}</p>
+            
+            <div className="space-y-2 text-sm text-gray-600">
+              <div><strong>Specialty:</strong> {professional.specialty}</div>
+              {professional.salonName && (
+                <div><strong>Salon:</strong> {professional.salonName}</div>
+              )}
+              <div><strong>Location:</strong> {professional.location}</div>
+            </div>
+          </div>
+
+          {/* Service Includes */}
+          <div className="card">
+            <h3 className="font-semibold text-gray-900 mb-4">What's Included</h3>
+            <ul className="space-y-2 text-sm text-gray-700">
+              <li className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-primary rounded-full"></div>
+                <span>Professional consultation</span>
+              </li>
+              <li className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-primary rounded-full"></div>
+                <span>Premium products included</span>
+              </li>
+              <li className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-primary rounded-full"></div>
+                <span>Aftercare recommendations</span>
+              </li>
+              {service.isAtHome && (
+                <li className="flex items-center space-x-2">
+                  <div className="w-2 h-2 bg-accent rounded-full"></div>
+                  <span>At-home convenience (no travel required)</span>
+                </li>
+              )}
+            </ul>
+          </div>
+        </div>
+
+        {/* Booking Form */}
+        <div className="lg:sticky lg:top-6">
+          <BookingForm service={service} />
+        </div>
       </div>
     </div>
   )
 }
+
+export default BookingPage

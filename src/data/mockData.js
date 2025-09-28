@@ -1,122 +1,127 @@
-export const professionals = [
+export const mockProfessionals = [
   {
     professionalId: '1',
-    name: 'Emma Rodriguez',
-    specialty: 'Hair Stylist & Colorist',
-    bio: 'Specializing in modern cuts and natural-looking color. 8+ years experience.',
-    salonName: 'Glow Studio',
+    name: 'Elena Rodriguez',
+    specialty: 'Hair Styling & Color',
+    bio: 'Expert colorist with 8+ years experience. Specializing in balayage and creative cuts.',
+    salonName: 'Luxe Beauty Studio',
     location: 'Downtown',
     rating: 4.9,
-    reviews: 127,
-    availability: ['2024-01-15T14:00:00Z', '2024-01-16T10:00:00Z'],
-    isAtHome: true,
-    profileImage: '/api/placeholder/100/100'
+    profileImage: 'https://images.unsplash.com/photo-1594736797933-d0f11ba8e6e1?w=150&h=150&fit=crop&crop=face',
+    availability: [
+      { date: '2024-01-15', times: ['9:00 AM', '11:00 AM', '2:00 PM'] },
+      { date: '2024-01-16', times: ['10:00 AM', '1:00 PM', '3:00 PM'] }
+    ]
   },
   {
     professionalId: '2',
     name: 'Marcus Chen',
-    specialty: 'Barber & Men\'s Grooming',
-    bio: 'Expert in classic and modern men\'s cuts. Precision and style guaranteed.',
-    salonName: 'The Gentleman\'s Cut',
+    specialty: 'Men\'s Grooming & Beard Care',
+    bio: 'Premium men\'s grooming specialist. Classic cuts with modern flair.',
+    salonName: 'The Gentleman\'s Den',
     location: 'Midtown',
     rating: 4.8,
-    reviews: 89,
-    availability: ['2024-01-15T16:00:00Z', '2024-01-17T11:00:00Z'],
-    isAtHome: false,
-    profileImage: '/api/placeholder/100/100'
+    profileImage: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
+    availability: [
+      { date: '2024-01-15', times: ['8:00 AM', '10:00 AM', '4:00 PM'] },
+      { date: '2024-01-16', times: ['9:00 AM', '12:00 PM', '2:00 PM'] }
+    ]
   },
   {
     professionalId: '3',
-    name: 'Isabella Thompson',
-    specialty: 'Facial & Skincare Specialist',
-    bio: 'Licensed esthetician focused on healthy, glowing skin for all skin types.',
-    salonName: 'Radiance Spa',
-    location: 'Uptown',
+    name: 'Aria Thompson',
+    specialty: 'Nails & Spa Services',
+    bio: 'Certified nail artist and esthetician. Luxury spa treatments at your location.',
+    salonName: 'Mobile Serenity Spa',
+    location: 'Mobile Service',
     rating: 4.9,
-    reviews: 156,
-    availability: ['2024-01-16T13:00:00Z', '2024-01-18T09:00:00Z'],
-    isAtHome: true,
-    profileImage: '/api/placeholder/100/100'
+    profileImage: 'https://images.unsplash.com/photo-1551836022-deb4988cc6c0?w=150&h=150&fit=crop&crop=face',
+    availability: [
+      { date: '2024-01-15', times: ['11:00 AM', '1:00 PM', '3:00 PM'] },
+      { date: '2024-01-16', times: ['10:00 AM', '2:00 PM', '4:00 PM'] }
+    ]
   }
 ]
 
-export const services = [
+export const mockServices = [
   {
     serviceId: '1',
-    name: 'Haircut & Style',
-    description: 'Professional cut and styling tailored to your face shape and lifestyle',
+    name: 'Signature Haircut & Style',
+    description: 'Professional cut and styling consultation with premium products',
     price: 85,
     duration: 90,
     category: 'Hair',
-    isAtHome: true
+    professionalId: '1',
+    isAtHome: false
   },
   {
     serviceId: '2',
-    name: 'Hair Color & Highlights',
-    description: 'Color consultation and application with premium products',
-    price: 150,
+    name: 'Balayage Color Treatment',
+    description: 'Hand-painted highlights for natural, sun-kissed color',
+    price: 180,
     duration: 180,
     category: 'Hair',
+    professionalId: '1',
     isAtHome: false
   },
   {
     serviceId: '3',
-    name: 'Deep Cleansing Facial',
-    description: 'Custom facial treatment for your specific skin needs',
-    price: 120,
+    name: 'Classic Men\'s Cut',
+    description: 'Precision cut with hot towel treatment and styling',
+    price: 65,
     duration: 60,
-    category: 'Skincare',
-    isAtHome: true
+    category: 'Hair',
+    professionalId: '2',
+    isAtHome: false
   },
   {
     serviceId: '4',
-    name: 'Eyebrow Shaping',
-    description: 'Precision eyebrow shaping and styling',
+    name: 'Luxury Manicure',
+    description: 'Complete nail care with premium polish and hand treatment',
     price: 45,
-    duration: 30,
-    category: 'Beauty',
+    duration: 60,
+    category: 'Nails',
+    professionalId: '3',
     isAtHome: true
   },
   {
     serviceId: '5',
-    name: 'Makeup Application',
-    description: 'Professional makeup for events or photo shoots',
-    price: 95,
+    name: 'Mobile Blowout',
+    description: 'Professional blowout service at your location',
+    price: 75,
     duration: 45,
-    category: 'Beauty',
+    category: 'Hair',
+    professionalId: '1',
     isAtHome: true
   }
 ]
 
-export const products = [
+export const mockProducts = [
   {
     productId: '1',
-    name: 'Hydrating Hair Mask',
-    description: 'Intensive moisture treatment for dry and damaged hair',
+    name: 'Olaplex Hair Perfector',
+    description: 'Bond building treatment for stronger, healthier hair',
     brand: 'Olaplex',
     price: 28,
     category: 'Hair Care',
-    rating: 4.7,
-    imageUrl: '/api/placeholder/200/200'
+    image: 'https://images.unsplash.com/photo-1631730486887-4d4e0e1f3ad5?w=200&h=200&fit=crop'
   },
   {
     productId: '2',
-    name: 'Vitamin C Serum',
-    description: 'Brightening serum with 20% vitamin C for radiant skin',
-    brand: 'SkinCeuticals',
-    price: 165,
-    category: 'Skincare',
-    rating: 4.8,
-    imageUrl: '/api/placeholder/200/200'
+    name: 'Fenty Beauty Foundation',
+    description: 'Full coverage foundation in 50 shades',
+    brand: 'Fenty Beauty',
+    price: 36,
+    category: 'Makeup',
+    image: 'https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=200&h=200&fit=crop'
   },
   {
     productId: '3',
-    name: 'Long-Wear Foundation',
-    description: 'Full coverage foundation that lasts all day',
-    brand: 'Estée Lauder',
-    price: 52,
-    category: 'Makeup',
-    rating: 4.6,
-    imageUrl: '/api/placeholder/200/200'
+    name: 'CeraVe Hydrating Cleanser',
+    description: 'Gentle cleanser for normal to dry skin',
+    brand: 'CeraVe',
+    price: 16,
+    category: 'Skincare',
+    image: 'https://images.unsplash.com/photo-1556228578-8c89e6adf883?w=200&h=200&fit=crop'
   }
 ]

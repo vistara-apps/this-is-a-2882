@@ -1,33 +1,42 @@
-import React from 'react'
-import clsx from 'clsx'
+import { User } from 'lucide-react'
 
-export const ProfileAvatar = ({ variant = 'small', src, name = 'Sarah' }) => {
+const ProfileAvatar = ({ user, variant = 'small', onClick }) => {
   const sizeClasses = {
     small: 'w-8 h-8',
-    large: 'w-16 h-16'
+    large: 'w-20 h-20'
   }
 
   const textSizeClasses = {
     small: 'text-sm',
-    large: 'text-xl'
+    large: 'text-2xl'
+  }
+
+  const getInitials = (name) => {
+    return name
+      ?.split(' ')
+      .map(word => word[0])
+      .join('')
+      .toUpperCase() || 'U'
   }
 
   return (
-    <div className={clsx(
-      'rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center text-white font-semibold',
-      sizeClasses[variant]
-    )}>
-      {src ? (
-        <img 
-          src={src} 
-          alt={name}
-          className={clsx('rounded-full object-cover', sizeClasses[variant])}
+    <button
+      onClick={onClick}
+      className={`${sizeClasses[variant]} rounded-full bg-accent text-white flex items-center justify-center font-medium ${textSizeClasses[variant]} hover:opacity-90 transition-opacity`}
+    >
+      {user?.profileImage ? (
+        <img
+          src={user.profileImage}
+          alt={user.name}
+          className="w-full h-full rounded-full object-cover"
         />
+      ) : user?.name ? (
+        getInitials(user.name)
       ) : (
-        <span className={textSizeClasses[variant]}>
-          {name.charAt(0)}
-        </span>
+        <User className={`${variant === 'small' ? 'h-4 w-4' : 'h-8 w-8'}`} />
       )}
-    </div>
+    </button>
   )
 }
+
+export default ProfileAvatar
